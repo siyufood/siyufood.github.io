@@ -1,0 +1,56 @@
+{
+  "id": "./",
+  "name": "思雨食品 ERP",
+  "short_name": "思雨ERP",
+  "description": "石门思雨食品有限公司 ERP 管理系统，覆盖采购、销售、库存、财务、生产与零售协同。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#0b4920",
+  "categories": ["business", "productivity"],
+  "icons": [
+    {
+      "src": "static/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "static/icons/icon-256.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "static/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "static/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "库存查询",
+      "short_name": "库存",
+      "url": "./#/material/current-stock",
+      "icons": [{ "src": "static/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "销售单据",
+      "short_name": "销售",
+      "url": "./#/bill/sale",
+      "icons": [{ "src": "static/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

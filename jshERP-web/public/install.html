@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把「思雨ERP」装到手机 — 安装指引</title>
+<meta name="description" content="思雨食品 ERP 安装到安卓、iPhone 桌面的一步一步指引。">
+<meta name="theme-color" content="#0b4920">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./static/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="思雨ERP">
+<style>
+  :root{--green:#0b4920;--green-soft:#e8f0ea;--ink:#111827;--muted:#6b7280;--line:#e5e7eb}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#f6f7f6;color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:720px;margin:0 auto;padding:0 18px 48px}
+  header{background:linear-gradient(160deg,#0b4920,#146b33);color:#fff;padding:34px 20px 30px;text-align:center}
+  header img{width:80px;height:80px;border-radius:20px;background:#fff;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  header h1{font-size:22px;margin:14px 0 6px;font-weight:600;letter-spacing:.5px}
+  header p{margin:0;font-size:13px;opacity:.86}
+  .badge{display:inline-flex;align-items:center;gap:6px;margin-top:14px;background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.28);padding:6px 12px;border-radius:999px;font-size:12px}
+  .card{background:#fff;border-radius:16px;padding:20px;margin-top:16px;box-shadow:0 2px 10px rgba(17,24,39,.06)}
+  .card h2{font-size:16px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+  .card .sub{font-size:12px;color:var(--muted);margin:0 0 16px}
+  ol{margin:0;padding-left:0;list-style:none;counter-reset:s}
+  ol li{counter-increment:s;position:relative;padding:0 0 16px 40px;font-size:14px;line-height:1.65}
+  ol li:not(:last-child):after{content:"";position:absolute;left:15px;top:29px;bottom:2px;width:1px;background:var(--line)}
+  ol li .n{position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--green-soft);
+    color:var(--green);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+  ol li b{color:var(--ink)}
+  .btn{display:block;width:100%;border:0;border-radius:12px;background:var(--green);color:#fff;
+    font-size:16px;font-weight:600;padding:14px;cursor:pointer;margin-top:6px}
+  .btn.ghost{background:#fff;color:var(--green);border:1px solid var(--green);margin-top:10px}
+  .tip{background:#fff8e6;border:1px solid #f6e2b3;border-radius:12px;padding:14px 16px;font-size:13px;
+    color:#7a5a00;line-height:1.7;margin-top:16px}
+  .grid{display:grid;gap:10px;grid-template-columns:1fr;margin-top:16px}
+  @media(min-width:620px){.grid{grid-template-columns:1fr 1fr}}
+  .mini{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+  .mini h3{margin:0 0 6px;font-size:14px}
+  .mini p{margin:0;font-size:13px;color:var(--muted);line-height:1.65}
+  footer{text-align:center;font-size:12px;color:#9ca3af;margin-top:26px;line-height:1.8}
+  .state{margin-top:14px;font-size:13px;color:var(--green);display:none}
+  .state.show{display:block}
+</style>
+</head>
+<body>
+<header>
+  <img src="./static/icons/icon-192.png" alt="思雨ERP">
+  <h1>思雨食品 ERP</h1>
+  <p>石门思雨食品有限公司 · 安装到手机桌面</p>
+  <span class="badge">免应用商店 · 30 秒装好 · 全屏无地址栏</span>
+</header>
+
+<div class="wrap">
+  <div class="state" id="installed">✓ 你已经在 App 模式下使用，无需重复安装。</div>
+
+  <div class="card">
+    <h2>一键安装</h2>
+    <p class="sub">安卓（Chrome / 华为 / 小米 / OPPO / vivo 浏览器）点下方按钮，系统会直接询问是否添加。</p>
+    <button class="btn" id="btnInstall">安装到手机桌面</button>
+    <div class="tip" id="tipBox" style="display:none"></div>
+  </div>
+
+  <div class="card">
+    <h2><span>🤖</span> 安卓手机</h2>
+    <p class="sub">以 Chrome / 系统浏览器为例</p>
+    <ol>
+      <li><span class="n">1</span>用手机浏览器打开 <b>siyufood.github.io</b></li>
+      <li><span class="n">2</span>点页面弹出的「<b>立即安装</b>」，或浏览器菜单里的「<b>添加到主屏幕 / 安装应用</b>」</li>
+      <li><span class="n">3</span>确认后，桌面出现绿色麦穗图标的「<b>思雨ERP</b>」，点开即用</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2><span></span> 苹果手机 / iPad</h2>
+    <p class="sub">必须用 <b>Safari</b> 浏览器（微信、QQ 内置浏览器装不了）</p>
+    <ol>
+      <li><span class="n">1</span>用 <b>Safari</b> 打开 <b>siyufood.github.io</b></li>
+      <li><span class="n">2</span>点屏幕下方中间的「<b>分享</b>」图标（方框带向上箭头）</li>
+      <li><span class="n">3</span>在弹出的菜单里向下滑，选「<b>添加到主屏幕</b>」</li>
+      <li><span class="n">4</span>右上角点「<b>添加</b>」，桌面即出现「思雨ERP」图标</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>装好之后有什么不一样</h2>
+    <div class="grid">
+      <div class="mini"><h3>全屏运行</h3><p>没有浏览器地址栏，和原生 App 一致，屏幕更大、点得更准。</p></div>
+      <div class="mini"><h3>弱网/断网能开</h3><p>界面已缓存，断网时不白屏，来网后数据照常提交。</p></div>
+      <div class="mini"><h3>更新自动</h3><p>后台更新版本，顶部提示「发现新版本」，点一下即生效。</p></div>
+      <div class="mini"><h3>不占空间</h3><p>几十 KB 的壳，不占内存，不用升级商店版本。</p></div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <b>常见问题</b><br>
+    · 微信里点开没反应？点右上角「…」→「在浏览器打开」，再用浏览器安装。<br>
+    · 找不到「添加到主屏幕」？iPhone 请确认用的是 Safari，而不是微信/Chrome。<br>
+    · 想卸载？长按桌面图标删除即可，不影响账号数据。
+  </div>
+
+  <footer>
+    技术支持：石门思雨食品有限公司信息部<br>
+    <a href="./" style="color:#0b4920;text-decoration:none">← 返回 ERP 登录页</a>
+  </footer>
+</div>
+
+<script src="./pwa.js"></script>
+<script>
+(function () {
+  var btn = document.getElementById('btnInstall');
+  var tip = document.getElementById('tipBox');
+  var installed = document.getElementById('installed');
+
+  if (window.SiyuApp && window.SiyuApp.isStandalone()) {
+    installed.classList.add('show');
+    btn.style.display = 'none';
+  }
+
+  function showTip(html) {
+    tip.innerHTML = html;
+    tip.style.display = 'block';
+  }
+
+  btn.addEventListener('click', function () {
+    if (window.SiyuApp && window.SiyuApp.isIOS()) {
+      showTip('iPhone 需要在 <b>Safari</b> 里操作：点底部「分享」→「添加到主屏幕」→「添加」。<br>如果当前是微信/QQ 打开，请先点右上角「…」→「在浏览器打开」。');
+      return;
+    }
+    if (window.SiyuApp) {
+      window.SiyuApp.install();
+      setTimeout(function () {
+        showTip('如果上方没有弹出安装框：点浏览器右上角菜单 →「安装应用 / 添加到主屏幕」。');
+      }, 1200);
+    } else {
+      showTip('请用手机浏览器打开本页后再安装。');
+    }
+  });
+})();
+</script>
+</body>
+</html>
