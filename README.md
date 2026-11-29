@@ -223,3 +223,19 @@ http://<本机内网IP>:9999/user/login
 - 9999 端口由 Caddy 同时提供「前端页面 + `/jshERP-boot` 接口」：`/config.js` 固定返回 `apiBase: '/jshERP-boot'`（同源、`no-store` 不缓存），因此内网链路与公网配置互不影响
 - 前端静态文件来自 `jshERP-web/dist`；重新构建（`npm run build`）或从 Actions 产物同步后，内网页面即更新
 - Windows 防火墙已有 Caddy 入站放行规则（专用/公用网络）；换机迁移时需对新路径重新放行 9999
+
+## 十、手机 App（安卓 / 苹果）
+
+Pages 前端已内置 PWA（可安装 + 离线壳），并附带一个安卓 APK 直装包：
+
+| 入口 | 说明 |
+| --- | --- |
+| `/install.html` | 图文安装指引（安卓、iPhone 分步说明） |
+| `/download.html` | 安卓 APK 下载页（含扫码入口） |
+| `/download/SiyuERP-v1.0.0.apk` | 安卓直装包，包名 `com.siyufood.erp`，约 100 KB |
+| `android-app/` | 安卓壳源码与 `build.sh`（无 Gradle 依赖） |
+
+- **安卓**：装 APK，或在 Chrome/系统浏览器里「添加到主屏幕」。
+- **苹果**：Safari 打开站点 → 分享 → 添加到主屏幕（iOS 不支持侧载 APK，App Store 上架需 Apple 开发者账号）。
+- **PWA 文件**：`jshERP-web/public/` 下的 `manifest.webmanifest`、`sw.js`、`pwa.js`、`install.html`、`offline.html`、`static/icons/`，随前端构建自动发布。
+- **缓存策略**：页面走 network-first（版本始终最新），静态资源 stale-while-revalidate，`config.js` 与 `/api/` 永不缓存。
