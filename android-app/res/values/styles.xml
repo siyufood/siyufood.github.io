@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
-        <!-- 全屏：隐藏顶部状态栏，不再出现绿色条 -->
+        <!-- 全屏：隐藏状态栏、无地址栏；背景白色，避免出现黑边 -->
         <item name="android:windowFullscreen">true</item>
         <item name="android:windowBackground">@drawable/splash</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/white</item>
         <item name="android:windowActionModeOverlay">true</item>
         <item name="android:colorAccent">#0B4920</item>
+        <!-- 允许内容延伸到刘海/挖孔区域，消除全屏时顶部的黑色留边 -->
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
     </style>
 </resources>

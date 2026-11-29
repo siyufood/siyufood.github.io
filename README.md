@@ -232,7 +232,7 @@ Pages 前端已内置 PWA（可安装 + 离线壳），并附带一个安卓 APK
 | --- | --- |
 | `/install.html` | 图文安装指引（安卓、iPhone 分步说明） |
 | `/download.html` | 安卓 APK 下载页（含扫码入口） |
-| `/download/SiyuERP-v1.0.1.apk` | 安卓直装包，包名 `com.siyufood.erp`，约 100 KB |
+| `/download/SiyuERP-v1.0.2.apk` | 安卓直装包，包名 `com.siyufood.erp`，约 100 KB |
 | `android-app/` | 安卓壳源码与 `build.sh`（无 Gradle 依赖） |
 
 - **安卓**：装 APK（全屏无状态栏），或在 Chrome/系统浏览器里「添加到主屏幕」。
