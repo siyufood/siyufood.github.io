@@ -1,0 +1,16 @@
+:9999 {
+	handle /config.js* {
+		header Content-Type "application/javascript; charset=utf-8"
+		header Cache-Control "no-store"
+		respond `window.ERP_CONFIG = { apiBase: '/jshERP-boot' };` 200
+	}
+	handle /jshERP-boot* {
+		reverse_proxy 127.0.0.1:18088
+	}
+	handle {
+		root * /opt/siyu-erp/jshERP-web/dist
+		encode gzip
+		try_files {path} /index.html
+		file_server
+	}
+}

@@ -269,3 +269,40 @@ bash deploy/deploy.sh          # Windows: powershell -ExecutionPolicy Bypass -Fi
 - 升级：`docker compose pull && docker compose up -d --no-build`
 - 内网/离线机房：先在有网机器 `docker pull` 四个镜像后 `docker save` 成 tar，拷进去 `docker load`，再执行 `docker compose up -d --no-build`
 >>>>>>> 5197ab8 (feat(deploy): 全端 Docker 编排（前端/后端/DB/网关同源单端口）+ 一键部署脚本与文档)
+
+## 十三、云主机原生部署（无 Docker / 受限容器）
+
+有些云主机是**受限容器**（没有 `CAP_NET_ADMIN`、不能建 docker bridge、不能 mount overlayfs、没有 systemd），`docker compose` 起不来。这种机器用原生方式部署同一套系统：
+
+```bash
+# 1) 依赖（Ubuntu 22.04）
+sudo apt-get install -y mariadb-server redis-server openjdk-11-jre-headless
+# nginx / caddy / node 若未预装，二选一即可
+
+# 2) 代码
+sudo mkdir -p /opt/siyu-erp && sudo chown -R $USER:$USER /opt/siyu-erp
+git clone https://github.com/siyufood/siyufood.github.io.git /opt/siyu-erp
+
+# 3) 数据库
+sudo mkdir -p /run/mysqld && sudo chown mysql:mysql /run/mysqld
+sudo sh -c 'nohup mariadbd --user=mysql --bind-address=127.0.0.1 --port=3306 --socket=/run/mysqld/mysqld.sock > /tmp/mariadb.log 2>&1 &'
+sudo mysql -e "CREATE DATABASE jsh_erp CHARACTER SET utf8mb4; CREATE USER 'jsh_erp'@'127.0.0.1' IDENTIFIED BY '123456'; GRANT ALL ON jsh_erp.* TO 'jsh_erp'@'127.0.0.1';"
+for f in /opt/siyu-erp/deploy/db-init/*.sql; do sudo mysql --default-character-set=utf8mb4 jsh_erp < "$f"; done
+
+# 4) 前端（dist 未入库，需要现构建）
+cd /opt/siyu-erp/jshERP-web && npm ci --no-audit --no-fund && NODE_OPTIONS=--openssl-legacy-provider npm run build
+
+# 5) 一键起全栈（MariaDB / Redis / 后端 18088 / Caddy 网关 9999）
+cd /opt/siyu-erp && bash deploy/cloud/start-all.sh
+```
+
+| 组件 | 端口 | 说明 |
+| --- | --- | --- |
+| MariaDB 10.6 | `127.0.0.1:3306` | 只绑本机 |
+| Redis 6 | `127.0.0.1:6379` | 密码 `1234abcd`，只绑本机 |
+| Spring Boot | `0:18088` | `deploy/backend/application-native.properties` |
+| Caddy 网关 | `0:9999` | `/config.js` 同源、`/jshERP-boot` 转后端、其余 file_server 出 `dist` |
+
+- 自检：`curl http://127.0.0.1:9999/jshERP-boot/platformConfig/getPlatform/name` → `思雨食品 ERP`
+- 重启自愈：无 systemd，脚本已写入 `@reboot` crontab（`bash deploy/cloud/start-all.sh`），前提是主机 cron 服务在跑
+- 对外访问依赖平台端口映射；在受限容器里 `123.77.211.147:9999` 这类回环测试会返回 503，属正常
