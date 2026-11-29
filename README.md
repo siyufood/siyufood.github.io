@@ -224,7 +224,7 @@ http://<本机内网IP>:9999/user/login
 - 前端静态文件来自 `jshERP-web/dist`；重新构建（`npm run build`）或从 Actions 产物同步后，内网页面即更新
 - Windows 防火墙已有 Caddy 入站放行规则（专用/公用网络）；换机迁移时需对新路径重新放行 9999
 
-## 十、手机 App（安卓 / 苹果）
+## 十一、手机 App（安卓 / 苹果）
 
 Pages 前端已内置 PWA（可安装 + 离线壳），并附带一个安卓 APK 直装包：
 
@@ -242,3 +242,30 @@ Pages 前端已内置 PWA（可安装 + 离线壳），并附带一个安卓 APK
 - **苹果**：Safari 打开站点 → 分享 → 添加到主屏幕（iOS 不支持侧载 APK，App Store 上架需 Apple 开发者账号）。
 - **PWA 文件**：`jshERP-web/public/` 下的 `manifest.webmanifest`、`sw.js`、`pwa.js`、`install.html`、`offline.html`、`static/icons/`，随前端构建自动发布。
 - **缓存策略**：页面走 network-first（版本始终最新），静态资源 stale-while-revalidate，`config.js` 与 `/api/` 永不缓存。
+## 十二、全端一键部署（任意机器复刻）
+
+镜像已发布到 GitHub Packages，任何装了 Docker（Linux / Windows Docker Desktop / WSL2）的机器都能一键复刻整套「石门思雨食品 ERP」：
+
+```bash
+git clone https://github.com/siyufood/siyufood.github.io.git siyu-erp
+cd siyu-erp
+bash deploy/deploy.sh          # Windows: powershell -ExecutionPolicy Bypass -File deploy\deploy.ps1
+```
+
+脚本做的事：生成 `.env` → `docker compose pull` → `docker compose up -d --no-build` → 等后端就绪 → 自检页面/接口 → 打印本机与内网登录地址。
+
+| 服务 | 镜像 | 说明 |
+| --- | --- | --- |
+| mysql | `ghcr.io/siyufood/mariadb:10.11` | 首次启动自动执行 `deploy/db-init/*.sql`（建表 + 插件表 + 菜单 + 品牌配置 + 权限） |
+| redis | `ghcr.io/siyufood/redis:7-alpine` | AOF 持久化 |
+| backend | `ghcr.io/siyufood/siyu-erp-backend:latest` | Spring Boot + 插件套件（含报损等模块），容器内 9999 |
+| frontend | `ghcr.io/siyufood/siyu-erp-frontend:latest` | Vue 构建产物 + nginx |
+| gateway | `caddy:2-alpine` | 唯一对外端口 `9999`：`/config.js` 固定同源、`/jshERP-boot` 转后端、其余转前端 |
+
+要点：
+- 对外只开 `GATEWAY_PORT`（默认 9999），页面与接口**同源**，不依赖 GitHub Pages / ngrok / Cloudflare，内网、云主机、NAS 都能直接登录
+- 端口、密码都在 `.env` 里改：`GATEWAY_PORT` / `DB_PASSWORD` / `REDIS_PASSWORD`，数据库端口只绑 `127.0.0.1`
+- 数据、上传文件、插件配置都在 named volume（`siyu-erp_mysql_data` 等），`docker compose down` 不会丢数据；彻底重来用 `docker compose down -v`
+- 升级：`docker compose pull && docker compose up -d --no-build`
+- 内网/离线机房：先在有网机器 `docker pull` 四个镜像后 `docker save` 成 tar，拷进去 `docker load`，再执行 `docker compose up -d --no-build`
+>>>>>>> 5197ab8 (feat(deploy): 全端 Docker 编排（前端/后端/DB/网关同源单端口）+ 一键部署脚本与文档)

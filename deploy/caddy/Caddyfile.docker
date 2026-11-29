@@ -1,0 +1,32 @@
+# 容器内使用的网关配置：前端页面与 /jshERP-boot 接口同源，仅暴露 9999
+# 由 docker-compose.yml 挂载到 /etc/caddy/Caddyfile
+:9999 {
+	# CORS preflight（若外部页面跨域调用接口）
+	@preflight method OPTIONS
+	handle @preflight {
+		header Access-Control-Allow-Origin "*"
+		header Access-Control-Allow-Methods "GET, POST, PUT, DELETE, PATCH, OPTIONS"
+		header Access-Control-Allow-Headers "Content-Type, X-Access-Token, X-Requested-With, Accept, Origin, Authorization"
+		header Access-Control-Max-Age "86400"
+		respond "" 204
+	}
+
+	# 运行时配置：强制同源，页面在哪个域名打开，接口就打哪个域名，无需任何穿透域名
+	handle /config.js* {
+		header Content-Type "application/javascript; charset=utf-8"
+		header Cache-Control "no-store"
+		respond `window.ERP_CONFIG = { apiBase: '/jshERP-boot' };` 200
+	}
+
+	# Spring Boot（容器内 9999 端口）
+	handle /jshERP-boot* {
+		header Access-Control-Allow-Origin "*"
+		header Access-Control-Expose-Headers "Content-Disposition, Content-Type, X-Access-Token"
+		reverse_proxy {$BACKEND_ADDR}
+	}
+
+	# 前端 SPA（nginx 镜像）
+	handle {
+		reverse_proxy {$FRONTEND_ADDR}
+	}
+}

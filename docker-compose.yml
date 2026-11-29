@@ -1,47 +1,54 @@
 name: siyu-erp
 
+# 石门思雨食品 ERP · 全端可部署编排
+# 一条命令拉起：MariaDB + Redis + Spring Boot 后端 + Vue 前端 + Caddy 网关（同源单端口）
+# 镜像全部来自 GitHub Packages（GHCR），任意装了 Docker 的机器都能直接复刻。
+#   docker compose pull && docker compose up -d --no-build
+# 说明：
+#   - 对外只暴露 GATEWAY_PORT（默认 9999），前端页面与 /jshERP-boot 接口同源，不依赖任何穿透域名
+#   - 数据库首次启动自动执行 deploy/db-init 下的建表/插件/品牌初始化 SQL
+#   - 数据与上传文件都在 named volume，重建容器不丢数据
+
 services:
   mysql:
-    image: mariadb:10.11
+    image: ghcr.io/siyufood/mariadb:10.11
     restart: unless-stopped
     command:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_general_ci
     environment:
-      MARIADB_ROOT_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_PASSWORD:-123456}
       MARIADB_DATABASE: jsh_erp
-      MARIADB_USER: jsh_erp
-      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_USER: ${DB_USER:-jsh_erp}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-123456}
     ports:
-      - "127.0.0.1:13306:3306"
+      - "127.0.0.1:${DB_PORT:-13306}:3306"
     volumes:
       - mysql_data:/var/lib/mysql
       - ./deploy/db-init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -p$${MARIADB_ROOT_PASSWORD} --silent"]
+      test: ["CMD-SHELL", "mariadb-admin ping -h 127.0.0.1 -p$${MARIADB_ROOT_PASSWORD} --silent"]
       interval: 10s
       timeout: 5s
-      retries: 12
+      retries: 20
+      start_period: 30s
 
   redis:
-    image: redis:7-alpine
+    image: ghcr.io/siyufood/redis:7-alpine
     restart: unless-stopped
-    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}", "--appendonly", "yes"]
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:-1234abcd}", "--appendonly", "yes"]
     ports:
-      - "127.0.0.1:16379:6379"
+      - "127.0.0.1:${REDIS_PORT:-16379}:6379"
     volumes:
       - redis_data:/data
     healthcheck:
       test: ["CMD-SHELL", "redis-cli -a $${REDIS_PASSWORD} ping | grep PONG"]
       interval: 10s
       timeout: 5s
-      retries: 12
+      retries: 20
 
   backend:
     image: ghcr.io/siyufood/siyu-erp-backend:latest
-    build:
-      context: .
-      dockerfile: deploy/backend/Dockerfile
     restart: unless-stopped
     depends_on:
       mysql:
@@ -50,30 +57,35 @@ services:
         condition: service_healthy
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/jsh_erp?useUnicode=true&characterEncoding=utf8&useCursorFetch=true&defaultFetchSize=500&allowMultiQueries=true&rewriteBatchedStatements=true&useSSL=false&allowPublicKeyRetrieval=true
-      SPRING_DATASOURCE_USERNAME: jsh_erp
-      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      SPRING_DATASOURCE_USERNAME: ${DB_USER:-jsh_erp}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-123456}
       SPRING_REDIS_HOST: redis
       SPRING_REDIS_PORT: 6379
-      SPRING_REDIS_PASSWORD: ${REDIS_PASSWORD}
-    ports:
-      - "127.0.0.1:9998:9999"
+      SPRING_REDIS_PASSWORD: ${REDIS_PASSWORD:-1234abcd}
+      TZ: Asia/Shanghai
     volumes:
       - backend_upload:/app/upload
       - backend_logs:/app/logs
       - backend_tmp:/app/tmp
       - backend_config:/app/pluginConfig
 
+  frontend:
+    image: ghcr.io/siyufood/siyu-erp-frontend:latest
+    restart: unless-stopped
+
   gateway:
     image: caddy:2-alpine
     restart: unless-stopped
     depends_on:
       - backend
+      - frontend
     environment:
       BACKEND_ADDR: backend:9999
+      FRONTEND_ADDR: frontend:80
     ports:
-      - "127.0.0.1:9999:9999"
+      - "${GATEWAY_PORT:-9999}:9999"
     volumes:
-      - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./deploy/caddy/Caddyfile.docker:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
 
