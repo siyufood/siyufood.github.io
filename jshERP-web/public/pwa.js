@@ -81,7 +81,7 @@
     var text = document.createElement('div');
     text.style.cssText = 'flex:1 1 auto;min-width:0;line-height:1.4';
     var title = document.createElement('div');
-    title.textContent = '安装「思雨ERP」到桌面';
+    title.textContent = '安装「思雨食品ERP」到桌面';
     title.style.cssText = 'font-size:15px;font-weight:600;color:#111827';
     var desc = document.createElement('div');
     desc.textContent = opts.desc;

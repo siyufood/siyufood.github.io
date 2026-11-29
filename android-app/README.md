@@ -1,4 +1,4 @@
-# 思雨ERP 安卓客户端
+# 思雨食品ERP 安卓客户端
 
 原生 WebView 壳，直接加载 <https://siyufood.github.io/>，与网页端共用同一套后端、账号和数据。
 不依赖任何第三方库，也不需要 Gradle / Android Studio。
@@ -6,7 +6,7 @@
 | 项 | 值 |
 | --- | --- |
 | 包名 | `com.siyufood.erp` |
-| 显示名 | 思雨ERP |
+| 显示名 | 思雨食品ERP |
 | minSdk / targetSdk | 23 / 34 |
 | 体积 | 约 100 KB |
 | 来源页 | `https://siyufood.github.io/` |
