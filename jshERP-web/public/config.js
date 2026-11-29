@@ -3,5 +3,5 @@
  * 由 deploy/local/start-erp.ps1 自动生成；也可由 GitHub Actions workflow_dispatch(api_base) 注入
  */
 window.ERP_CONFIG = {
-  apiBase: 'https://sandstone-consoling-bungee.ngrok-free.dev/jshERP-boot'
+  apiBase: 'https://tobacco-urge-reads-algorithms.trycloudflare.com/jshERP-boot'
 };
