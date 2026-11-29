@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <!-- 全屏：隐藏顶部状态栏，不再出现绿色条 -->
+        <item name="android:windowFullscreen">true</item>
         <item name="android:windowBackground">@drawable/splash</item>
-        <item name="android:statusBarColor">#0B4920</item>
-        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/white</item>
         <item name="android:windowActionModeOverlay">true</item>
         <item name="android:colorAccent">#0B4920</item>
     </style>

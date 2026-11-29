@@ -8,10 +8,10 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui", "browser"],
+  "display_override": ["fullscreen", "standalone", "minimal-ui", "browser"],
   "orientation": "any",
   "background_color": "#ffffff",
-  "theme_color": "#0b4920",
+  "theme_color": "#ffffff",
   "categories": ["business", "productivity"],
   "icons": [
     {

@@ -232,10 +232,10 @@ Pages 前端已内置 PWA（可安装 + 离线壳），并附带一个安卓 APK
 | --- | --- |
 | `/install.html` | 图文安装指引（安卓、iPhone 分步说明） |
 | `/download.html` | 安卓 APK 下载页（含扫码入口） |
-| `/download/SiyuERP-v1.0.0.apk` | 安卓直装包，包名 `com.siyufood.erp`，约 100 KB |
+| `/download/SiyuERP-v1.0.1.apk` | 安卓直装包，包名 `com.siyufood.erp`，约 100 KB |
 | `android-app/` | 安卓壳源码与 `build.sh`（无 Gradle 依赖） |
 
-- **安卓**：装 APK，或在 Chrome/系统浏览器里「添加到主屏幕」。
+- **安卓**：装 APK（全屏无状态栏），或在 Chrome/系统浏览器里「添加到主屏幕」。
 - **苹果**：Safari 打开站点 → 分享 → 添加到主屏幕（iOS 不支持侧载 APK，App Store 上架需 Apple 开发者账号）。
 - **PWA 文件**：`jshERP-web/public/` 下的 `manifest.webmanifest`、`sw.js`、`pwa.js`、`install.html`、`offline.html`、`static/icons/`，随前端构建自动发布。
 - **缓存策略**：页面走 network-first（版本始终最新），静态资源 stale-while-revalidate，`config.js` 与 `/api/` 永不缓存。

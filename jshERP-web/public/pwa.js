@@ -195,7 +195,7 @@
       if (!m) {
         m = document.createElement('meta');
         m.name = 'theme-color';
-        m.content = '#0b4920';
+        m.content = '#ffffff';
         document.head.appendChild(m);
       }
     } catch (e) {}
