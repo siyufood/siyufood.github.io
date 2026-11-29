@@ -18,7 +18,8 @@
   var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var isAndroid = /Android/.test(ua);
   var isWeChat = /MicroMessenger|Weixin/.test(ua);
-  var isMobile = isIOS || isAndroid || Math.min(screen.width, screen.height) < 820;
+  var hasTouch = navigator.maxTouchPoints > 0;
+  var isMobile = isIOS || isAndroid || (hasTouch && Math.min(screen.width, screen.height) < 820);
   var isStandalone =
     (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
     navigator.standalone === true;
@@ -40,8 +41,25 @@
     bannerEl = null;
   }
 
+  var SHOWN_KEY = 'siyu-erp-install-shown-at';
+  var SHOWN_COOLDOWN = 24 * 60 * 60 * 1000; // 未关闭时，一天最多提示一次
+
+  function shownRecently() {
+    try {
+      var t = parseInt(localStorage.getItem(SHOWN_KEY) || '0', 10);
+      return t && Date.now() - t < SHOWN_COOLDOWN;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function markShown() {
+    try { localStorage.setItem(SHOWN_KEY, String(Date.now())); } catch (e) {}
+  }
+
   function showBanner(opts) {
-    if (!isMobile || isStandalone || dismissedRecently() || bannerEl) return;
+    if (!isMobile || isStandalone || dismissedRecently() || shownRecently() || bannerEl) return;
+    markShown();
     bannerEl = document.createElement('div');
     bannerEl.setAttribute('role', 'dialog');
     bannerEl.setAttribute('aria-label', '安装思雨 ERP 到手机桌面');
