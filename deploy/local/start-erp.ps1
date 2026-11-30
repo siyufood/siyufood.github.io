@@ -152,7 +152,8 @@ function Show-Status {
         @{ Name = "MariaDB   :$dbPort";      Up = (Test-Port -Port $dbPort) },
         @{ Name = "Redis     :$redisPort";   Up = (Test-Port -Port $redisPort) },
         @{ Name = "Backend   :$backendPort"; Up = (Test-Port -Port $backendPort) },
-        @{ Name = "Gateway   :$gatewayPort"; Up = (Test-Port -Port $gatewayPort) }
+        @{ Name = "Gateway   :$gatewayPort"; Up = (Test-Port -Port $gatewayPort) },
+        @{ Name = "AI 网关   :9997";        Up = (Test-Port -Port 9997) }
     )
     foreach ($r in $rows) {
         $mark = if ($r.Up) { '[UP]  ' } else { '[DOWN]' }
@@ -300,6 +301,22 @@ if (Test-Port -Port $redisPort -HostName $redisHost) {
 }
 
 # ---- 3. Spring Boot 后端 -----------------------------------------------------
+# 强制重载：存在 .reload-backend 标记时，结束占用后端端口的旧进程后再启动
+# （用于让插件套件等只在启动期扫描的组件重新加载）
+$reloadMarker = Join-Path $LocalRoot '.reload-backend'
+if (Test-Path -LiteralPath $reloadMarker) {
+    $conn = Get-NetTCPConnection -LocalPort $backendPort -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($conn) {
+        try {
+            Stop-Process -Id $conn.OwningProcess -Force -ErrorAction Stop
+            Write-Log ("[backend] 强制重载：已结束旧进程 pid=" + $conn.OwningProcess) 'WARN'
+        } catch { Write-Log ("[backend] 强制重载失败：" + $_.Exception.Message) 'ERROR' }
+        $wait = (Get-Date).AddSeconds(30)
+        while ((Get-Date) -lt $wait -and (Test-Port -Port $backendPort)) { Start-Sleep -Milliseconds 500 }
+    }
+    Remove-Item -LiteralPath $reloadMarker -Force -ErrorAction SilentlyContinue
+}
+
 function Test-Backend {
     try {
         $r = Invoke-WebRequest -Uri ("http://127.0.0.1:{0}/jshERP-boot/platformConfig/getPlatform/name" -f $backendPort) -UseBasicParsing -TimeoutSec 15
@@ -310,7 +327,7 @@ function Test-Backend {
 if (-not (Test-Port -Port $backendPort)) {
     $template = Join-Path $LocalRoot 'application.properties.template'
     if (Test-Path -LiteralPath $template) {
-        $props = (Get-Content -LiteralPath $template -Raw).
+        $props = ([IO.File]::ReadAllText($template, [Text.UTF8Encoding]::new($false))).
             Replace('__RUNTIME_ROOT__', $runtimeRoot.Replace('\', '/')).
             Replace('__DB_HOST__', $dbHost).
             Replace('__DB_PORT__', "$dbPort").
@@ -368,6 +385,42 @@ if (Test-Port -Port $gatewayPort) {
     if (-not (Wait-Port -Port $gatewayPort -TimeoutSeconds 20 -Name 'Caddy')) { exit 1 }
     if (-not (Get-LocalBrand -Port $gatewayPort)) { Write-Log '[gateway] 网关健康检查失败' 'ERROR'; exit 1 }
     Write-Log '[gateway] 网关就绪' 'OK'
+}
+
+# ---- 4.5 AI 网关（9997，可缺省） ---------------------------------------------
+$aiPort = 9997
+$aiDir = Join-Path $RepoRoot 'ai-gateway'
+$nodeExe = $null
+$nodeCmd = Get-Command node -ErrorAction SilentlyContinue
+if ($nodeCmd) { $nodeExe = $nodeCmd.Source }
+
+function Test-AiGateway {
+    try {
+        $r = Invoke-WebRequest -Uri ("http://127.0.0.1:{0}/health" -f $aiPort) -UseBasicParsing -TimeoutSec 5
+        return ([int]$r.StatusCode -eq 200)
+    } catch { return $false }
+}
+
+if (-not (Test-Path -LiteralPath $aiDir)) {
+    Write-Log '[ai] 未找到 ai-gateway 目录，跳过 AI 网关' 'WARN'
+} elseif (Test-AiGateway) {
+    Write-Log ("[ai] 复用已运行的 AI 网关 :$aiPort") 'OK'
+} elseif (-not $nodeExe) {
+    Write-Log '[ai] 未找到 node，跳过 AI 网关' 'WARN'
+} else {
+    Write-Log ("[ai] 启动 AI 网关 :$aiPort")
+    $aiOut = Join-Path $LogDir 'ai-stdout.log'
+    $aiErr = Join-Path $LogDir 'ai.log'
+    $p = Start-Process -FilePath $nodeExe -ArgumentList @('server.js') -WorkingDirectory $aiDir `
+        -RedirectStandardOutput $aiOut -RedirectStandardError $aiErr -WindowStyle Hidden -PassThru
+    $p.Id | Set-Content -LiteralPath (Join-Path $RunDir 'ai.pid') -Encoding ascii
+    $ok = $false
+    for ($i = 0; $i -lt 15; $i++) {
+        Start-Sleep -Milliseconds 700
+        if (Test-AiGateway) { $ok = $true; break }
+    }
+    if ($ok) { Write-Log '[ai] AI 网关就绪（未配 Key 时自动走本地规则模式）' 'OK' }
+    else { Write-Log '[ai] AI 网关未能启动，已跳过（不影响 ERP 主流程）' 'WARN' }
 }
 
 # ---- 5. 公网隧道（ngrok 优先，cpolar 兜底） ----------------------------------

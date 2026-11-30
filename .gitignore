@@ -7,6 +7,8 @@ Thumbs.db
 # Node
 jshERP-web/node_modules/
 jshERP-web/dist/
+ai-gateway/node_modules/
+ai-gateway/config.json
 npm-debug.log*
 
 # Java

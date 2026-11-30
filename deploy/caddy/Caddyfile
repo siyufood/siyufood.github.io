@@ -1,5 +1,5 @@
 :9999 {
-	# CORS preflight: GitHub Pages -> ngrok -> this gateway
+	# CORS preflight: 外部页面（GitHub Pages / 隧道）调用本网关接口
 	@preflight method OPTIONS
 	handle @preflight {
 		header Access-Control-Allow-Origin "*"
@@ -9,24 +9,28 @@
 		respond "" 204
 	}
 
-	# 内网登录（同源）：/config.js 固定返回相对接口地址，
-	# 这样 9999 端口同时提供前端页面和接口，不再依赖公网穿透域名。
+	# 内网登录（同源）：/config.js 固定返回相对接口地址
 	handle /config.js* {
 		header Content-Type "application/javascript; charset=utf-8"
 		header Cache-Control "no-store"
 		respond `window.ERP_CONFIG = { apiBase: '/jshERP-boot' };` 200
 	}
 
-	# The Spring Boot app keeps its /jshERP-boot context path.
+	# 原生软件层报文接口
 	handle /jshERP-boot* {
 		header Access-Control-Allow-Origin "*"
 		header Access-Control-Expose-Headers "Content-Disposition, Content-Type, X-Access-Token"
-		reverse_proxy {$BACKEND_ADDR}
+		reverse_proxy 127.0.0.1:9998
 	}
 
-	# 内网登录前端（SPA）：直接由网关对外提供 jshERP-web/dist
+	# AI 网关（问答 / 开单解析 / 日报 / 发票识别）
+	handle /ai/* {
+		reverse_proxy 127.0.0.1:9997
+	}
+
+	# 前端 SPA
 	handle {
-		root * E:/思雨食品ERP/siyu-erp-pages/jshERP-web/dist
+		root * E:/思雨食品ERP/siyu-erp-pages/siyuERP-web/dist
 		encode gzip
 		try_files {path} /index.html
 		file_server
