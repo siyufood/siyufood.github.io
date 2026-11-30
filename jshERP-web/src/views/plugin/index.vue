@@ -1,5 +1,16 @@
 <template>
-  <a-row :gutter="16">
+  <!-- 手机端兜底：PC 专属插件页只给提示，避免白屏/报错 -->
+  <a-result
+    v-if="isMobile"
+    status="info"
+    title="请在电脑端操作"
+    :sub-title="'该功能暂时只支持电脑端使用，请用电脑登录 ERP 后操作。原路径：' + $route.path"
+  >
+    <template v-slot:extra>
+      <a-button type="primary" @click="$router.push('/pluginCenter').catch(() => {})">返回插件中心</a-button>
+    </template>
+  </a-result>
+  <a-row v-else :gutter="16">
     <a-col :md="5" :sm="24">
       <a-card :bordered="false" :style="{background:'#fff'}">
         <div style="font-weight:600;padding:6px 12px 12px">插件套件 v3.6</div>
@@ -35,6 +46,7 @@
   import FixedAssetPage from './Asset'
   import Commission from './Commission'
   import FoodBatch from './FoodBatch'
+  import { isMobileDevice } from '@/utils/pcOnly'
 
   export default {
     name: 'PluginCenter',
@@ -81,6 +93,9 @@
       },
       currentTitle() {
         return this.current.title
+      },
+      isMobile() {
+        return isMobileDevice()
       }
     },
     methods: {
