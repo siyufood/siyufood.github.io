@@ -95,6 +95,13 @@
   }
 
   function api (p, opt) {
+    opt = opt || {}
+    var h = opt.headers || {}
+    // 免费 ngrok 隧道会拦截浏览器请求弹出警告页（ERR_NGROK_6024），带此头可跳过
+    h['ngrok-skip-browser-warning'] = '1'
+    opt.headers = h
+    if (p.indexOf('?') < 0) p += (p.indexOf('?') < 0 ? '?_t=' : '') + Date.now()
+    else p += '&_t=' + Date.now()
     return fetch(BASE + p, opt).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status)
       return r.json()
@@ -262,8 +269,9 @@
     api('/health').then(function (h) {
       push('ai', '你好，我是思雨 AI 助手。' + (h.ai ? '大模型已就绪。' : '（当前为本地规则模式，配置火山方舟 Key 后能力更强）') +
         '<br><br>可以问我：<br>· 黄豆还有多少库存<br>· 今天/本月卖了多少<br>· 谁欠款最多<br>· 哪些货快没库存了')
-    }).catch(function () {
-      push('ai', 'AI 网关未启动（9997）。<br>在 ai-gateway 目录执行 <code>node server.js</code> 即可。')
+    }).catch(function (e) {
+      push('ai', '连不上 AI 网关：<code>' + esc(BASE) + '</code><br>' + esc(e && e.message ? e.message : '') +
+        '<br>本机请确认 9997 已启动（ai-gateway 目录 <code>node server.js</code>）；公网请确认隧道在线。')
     })
   }
 
